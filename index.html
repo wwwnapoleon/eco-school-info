@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Эко-Школа — информация</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --accent:#22c55e; --text:#e2e8f0; --muted:#94a3b8; }
+    * { box-sizing: border-box; }
+    body {
+      margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+      background:var(--bg); color:var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      padding:16px;
+    }
+    .card {
+      width:100%; max-width:560px; background:var(--card);
+      border-radius:20px; padding:28px 24px;
+      box-shadow:0 20px 50px rgba(0,0,0,.45);
+    }
+    h1 { margin:0 0 8px; font-size:1.5rem; }
+    .sub { color:var(--muted); font-size:.95rem; margin-bottom:20px; }
+    .badge {
+      display:inline-block; background:rgba(34,197,94,.15); color:var(--accent);
+      border:1px solid rgba(34,197,94,.35); border-radius:999px;
+      padding:4px 12px; font-size:.8rem; margin-bottom:16px;
+    }
+    ul { padding-left:18px; line-height:1.7; }
+    li { margin-bottom:6px; }
+    .id { color:var(--muted); font-size:.85rem; margin-top:18px; }
+    a { color:var(--accent); }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="badge">Информационный сайт</div>
+    <h1>Эко-Школа: раздельный сбор</h1>
+    <p class="sub">
+      Этот QR-код теперь ведёт на информационную страницу, а не является ключом доступа.
+    </p>
+
+    <ul>
+      <li>Сдавайте пластик в автомат — он сам посчитает бутылки.</li>
+      <li>Вход в базу данных — только по распознаванию лица.</li>
+      <li>QR на чеке — просто ссылка: откройте её телефоном.</li>
+      <li>Скоро здесь появится статистика школы и рейтинг классов.</li>
+    </ul>
+
+    <p class="id" id="idLine"></p>
+  </main>
+
+  <script>
+    // Если в ссылке есть ?id= — покажем его (необязательно, для аналитики)
+    const params = new URLSearchParams(location.search);
+    const id = params.get("id");
+    if (id) {
+      document.getElementById("idLine").textContent = "Код: " + id;
+    }
+  </script>
+</body>
+</html>

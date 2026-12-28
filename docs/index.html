@@ -33,19 +33,17 @@
 
   * { box-sizing: border-box; }
   html, body { height: 100%; }
-
   html { scroll-behavior: smooth; }
 
   body {
     margin: 0;
-    font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-family: 'Inter', 'PT Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     color: var(--ink);
     background: var(--paper);
     overflow-x: hidden;
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    font-feature-settings: "ss01", "cv11";
   }
 
   /* ============================================================
@@ -61,6 +59,8 @@
       radial-gradient(100% 80% at 100% 10%, #e6efff 0%, transparent 55%),
       radial-gradient(120% 100% at 50% 120%, #f3e8ff 0%, transparent 60%),
       #f6f3ff;
+    transform: translate(calc(var(--px, 0) * -14px), calc(var(--py, 0) * -10px));
+    transition: transform .6s var(--ease);
   }
 
   .blob {
@@ -91,7 +91,7 @@
     100% { transform: translate3d(-10vw, 10vh, 0) scale(.9) rotate(-6deg); }
   }
 
-  /* шум поверх — «дорогая» текстура, убирает бандинг градиента */
+  /* шум — дорогая текстура, убирает бандинг градиента */
   .grain {
     position: fixed;
     inset: 0;
@@ -125,7 +125,9 @@
     width: 100%;
     padding: 28px 20px 0;
     display: flex;
-    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
   }
 
   .pill {
@@ -185,6 +187,50 @@
   }
 
   /* ============================================================
+     БЕГУЩАЯ СТРОКА СТАТУСОВ
+     ============================================================ */
+  .marquee {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 1200px;
+    margin: 14px auto 0;
+    padding: 0 20px;
+  }
+  .marquee-inner {
+    overflow: hidden;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.7);
+    background: rgba(255,255,255,.35);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .track {
+    display: flex;
+    gap: 56px;
+    width: max-content;
+    padding: 10px 28px;
+    animation: scroll 30s linear infinite;
+  }
+  .mq-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  .mq-item i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+  .mq-item.ok-blue i { background: var(--blue); }
+  .mq-item.ok-red i  { background: var(--red); }
+
+  @keyframes scroll { to { transform: translateX(-50%); } }
+
+  /* ============================================================
      ГЕРОЙ: логотип + подпись
      ============================================================ */
   .hero {
@@ -193,16 +239,14 @@
     width: 100%;
     max-width: 1200px;
     margin: 0 auto;
-    padding: clamp(24px, 6vh, 72px) 20px clamp(20px, 4vh, 40px);
+    padding: clamp(24px, 6vh, 64px) 20px clamp(16px, 4vh, 40px);
     display: grid;
     grid-template-columns: 1.1fr .9fr;
     align-items: center;
     gap: clamp(24px, 5vw, 72px);
   }
 
-  .hero-copy {
-    animation: riseIn 1s var(--ease) .1s both;
-  }
+  .hero-copy { animation: riseIn 1s var(--ease) .1s both; }
 
   .eyebrow {
     display: inline-flex;
@@ -232,9 +276,16 @@
   h1 em {
     font-style: normal;
     background: linear-gradient(100deg, var(--violet) 0%, var(--blue) 45%, var(--green) 100%);
+    background-size: 200% 100%;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+    animation: shimmer 6s ease-in-out infinite;
+  }
+
+  @keyframes shimmer {
+    0%,100% { background-position: 0% 50%; }
+    50%     { background-position: 100% 50%; }
   }
 
   .lede {
@@ -288,9 +339,40 @@
     filter: drop-shadow(0 24px 40px rgba(60,30,140,.28));
   }
 
-  @keyframes spin {
-    to { transform: rotate(360deg); }
+  /* плавающие чипы-статусы вокруг логотипа */
+  .chip {
+    position: absolute;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: .74rem;
+    font-weight: 800;
+    letter-spacing: .06em;
+    color: var(--ink);
+    background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.55));
+    border: 1px solid rgba(255,255,255,.8);
+    box-shadow: 0 10px 24px -10px rgba(60,30,140,.35);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    animation: float 5.5s ease-in-out infinite;
   }
+  .chip i { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .chip.c1 { left: -4%;  top: 14%; }
+  .chip.c1 i { background: var(--green); }
+  .chip.c2 { right: -6%; top: 34%; animation-delay: -1.8s; }
+  .chip.c2 i { background: var(--blue); }
+  .chip.c3 { left: 8%;  bottom: 6%; animation-delay: -3.4s; }
+  .chip.c3 i { background: var(--red); }
+
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50%     { transform: translateY(-9px); }
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
 
   @keyframes riseIn {
     from { opacity: 0; transform: translateY(24px); }
@@ -298,7 +380,7 @@
   }
 
   /* ============================================================
-     КАРТОЧКИ
+     КАРТОЧКИ-ОТКРЫТКИ
      ============================================================ */
   .cards {
     position: relative;
@@ -318,28 +400,27 @@
     overflow: hidden;
     border-radius: var(--radius);
     padding: 30px 28px 28px;
-    background:
-      linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.42));
+    background: linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.42));
     border: 1px solid rgba(255,255,255,.75);
     box-shadow:
       0 1px 0 rgba(255,255,255,.95) inset,
       0 30px 60px -30px rgba(60,30,140,.35);
     backdrop-filter: blur(18px) saturate(140%);
     -webkit-backdrop-filter: blur(18px) saturate(140%);
+    transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px));
     transition: transform .5s var(--ease), box-shadow .5s var(--ease);
-    animation: riseIn .9s var(--ease) both;
   }
-  .card:nth-child(1) { animation-delay: .25s; }
-  .card:nth-child(2) { animation-delay: .38s; }
+
+  .card > * { position: relative; z-index: 1; }
 
   .card:hover {
-    transform: translateY(-6px);
+    --lift: -6px;
     box-shadow:
       0 1px 0 rgba(255,255,255,.95) inset,
       0 44px 80px -30px rgba(60,30,140,.45);
   }
 
-  /* внутреннее свечение-акцент */
+  /* градиентная рамка */
   .card::before {
     content: "";
     position: absolute;
@@ -354,23 +435,32 @@
     opacity: .8;
     pointer-events: none;
   }
+
+  /* прожектор за курсором */
   .card::after {
     content: "";
     position: absolute;
-    width: 60%; aspect-ratio: 1;
-    right: -18%; top: -22%;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(124,58,237,.35), transparent 65%);
-    filter: blur(24px);
-    z-index: -1;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    background: radial-gradient(320px circle at var(--sx, 85%) var(--sy, -10%), rgba(59,130,246,.16), transparent 70%);
+    opacity: 0;
+    transition: opacity .4s var(--ease);
     pointer-events: none;
-    transition: opacity .5s var(--ease);
-    opacity: .8;
   }
   .card.mar::after {
-    background: radial-gradient(circle, rgba(34,197,94,.32), transparent 65%);
+    background: radial-gradient(320px circle at var(--sx, 85%) var(--sy, -10%), rgba(239,68,68,.14), transparent 70%);
   }
   .card:hover::after { opacity: 1; }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .card-top svg { flex-shrink: 0; width: 34px; height: 34px; opacity: .9; }
 
   .tag {
     display: inline-flex;
@@ -382,7 +472,6 @@
     font-weight: 800;
     letter-spacing: .18em;
     text-transform: uppercase;
-    margin-bottom: 18px;
   }
   .tag.feb {
     color: #1d4ed8;
@@ -390,18 +479,14 @@
     border: 1px solid rgba(59,130,246,.28);
   }
   .tag.mar {
-    color: #6d28d9;
-    background: rgba(124,58,237,.10);
-    border: 1px solid rgba(124,58,237,.28);
+    color: #b91c3c;
+    background: rgba(239,68,68,.10);
+    border: 1px solid rgba(239,68,68,.28);
   }
-  .tag i {
-    width: 6px; height: 6px; border-radius: 50%;
-    background: currentColor;
-    display: inline-block;
-  }
+  .tag i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; }
 
   .card h2 {
-    margin: 0 0 12px;
+    margin: 0;
     font-size: clamp(1.35rem, 2.4vw, 1.75rem);
     line-height: 1.15;
     letter-spacing: -.01em;
@@ -409,29 +494,120 @@
     color: var(--ink);
   }
 
-  .card p {
-    margin: 0;
-    font-size: .98rem;
-    line-height: 1.68;
-    color: var(--ink-soft);
-  }
-  .card p strong { color: var(--ink); font-weight: 800; }
-
-  .photo {
-    margin-top: 22px;
-    height: 150px;
-    border-radius: 18px;
-    border: 1.5px dashed rgba(124,58,237,.35);
-    background:
-      repeating-linear-gradient(135deg, rgba(124,58,237,.05) 0 12px, transparent 12px 24px),
-      rgba(255,255,255,.35);
-    display: grid;
-    place-items: center;
-    color: var(--muted);
-    font-size: .86rem;
+  .card-sub {
+    margin: 6px 0 4px;
+    font-size: .88rem;
     font-weight: 700;
     letter-spacing: .06em;
     text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .block {
+    margin-top: 16px;
+    padding: 16px 18px;
+    border-radius: 18px;
+    background: rgba(255,255,255,.5);
+    border: 1px solid var(--line);
+  }
+  .block h3 {
+    margin: 0 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--violet);
+  }
+  .block h3::before {
+    content: "";
+    width: 18px; height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+  .card.mar .block h3 { color: #b91c3c; }
+  .block p { margin: 0; font-size: .96rem; line-height: 1.65; color: var(--ink-soft); }
+
+  .photo {
+    margin-top: 20px;
+    height: 130px;
+    border-radius: 18px;
+    display: grid;
+    place-items: center;
+    gap: 8px;
+    grid-auto-flow: row;
+    color: var(--muted);
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    text-align: center;
+    border: 1.5px dashed rgba(59,130,246,.35);
+    background:
+      repeating-linear-gradient(135deg, rgba(59,130,246,.05) 0 12px, transparent 12px 24px),
+      rgba(255,255,255,.35);
+  }
+  .card.mar .photo {
+    border-color: rgba(239,68,68,.35);
+    background:
+      repeating-linear-gradient(135deg, rgba(239,68,68,.05) 0 12px, transparent 12px 24px),
+      rgba(255,255,255,.35);
+  }
+  .photo svg { opacity: .55; }
+
+  /* галерея фотографий */
+  .gallery { place-items: start center; }
+  .gallery .photo-fallback {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .gallery.has-photos {
+    height: auto;
+    padding: 14px;
+    border-style: solid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+  .gallery.has-photos .photo-fallback { display: none; }
+  .gallery img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 14px;
+    display: block;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity .5s var(--ease), transform .5s var(--ease);
+    cursor: zoom-in;
+  }
+  .gallery img.loaded { opacity: 1; transform: none; }
+
+  /* просмотр фото на весь экран */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(20, 17, 43, .88);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    cursor: zoom-out;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: min(92vw, 1100px);
+    max-height: 86vh;
+    width: auto;
+    height: auto;
+    border-radius: 16px;
+    box-shadow: var(--shadow-lg);
+    cursor: default;
   }
 
   /* ============================================================
@@ -459,13 +635,20 @@
     letter-spacing: .04em;
   }
   .foot-dots { display: inline-flex; gap: 6px; }
-  .foot-dots i {
-    width: 6px; height: 6px; border-radius: 50%;
-    display: inline-block;
-  }
+  .foot-dots i { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
   .foot-dots i:nth-child(1) { background: var(--red); }
   .foot-dots i:nth-child(2) { background: var(--green); }
   .foot-dots i:nth-child(3) { background: var(--blue); }
+
+  /* ============================================================
+     ПОЯВЛЕНИЕ ПРИ ПРОКРУТКЕ (класс добавляет скрипт)
+     ============================================================ */
+  .js .reveal {
+    opacity: 0;
+    transform: translateY(26px);
+    transition: opacity .8s var(--ease), transform .8s var(--ease);
+  }
+  .js .reveal.in { opacity: 1; transform: none; }
 
   /* ============================================================
      АДАПТИВ
@@ -476,16 +659,23 @@
     .logo-wrap { order: 1; justify-self: center; max-width: 320px; }
     .eyebrow { justify-content: center; }
     .lede { margin: 0 auto; }
+    .track { gap: 36px; }
   }
 
   @media (max-width: 720px) {
     .cards { grid-template-columns: 1fr; }
     .pill { padding: 12px 18px 12px 14px; }
     .foot-inner { flex-direction: column; text-align: center; }
+    .chip { font-size: .66rem; padding: 6px 10px; }
+    .chip.c1 { left: -8%; }
+    .chip.c2 { right: -8%; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .blob, .halo, .halo-2, .logo, .pulse, .pulse::after { animation: none !important; }
+    .blob, .halo, .halo-2, .logo, .chip, .pulse, .pulse::after,
+    .pill, .hero-copy, .logo-wrap, .track, h1 em { animation: none !important; }
+    .js .reveal { opacity: 1; transform: none; transition: none; }
+    .card { transform: none !important; }
   }
 </style>
 </head>
@@ -507,12 +697,29 @@
       <span class="pulse" aria-hidden="true"></span>
       <span>Если вы находитесь здесь, значит, у нас всё работает!</span>
     </div>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-inner">
+        <div class="track">
+          <span class="mq-item"><i></i>Агрегатор — на связи</span>
+          <span class="mq-item ok-blue"><i></i>Камера — работает</span>
+          <span class="mq-item"><i></i>Принтер — готов</span>
+          <span class="mq-item ok-blue"><i></i>База — доступна</span>
+          <span class="mq-item ok-red"><i></i>Пластик — принимается</span>
+          <span class="mq-item"><i></i>Агрегатор — на связи</span>
+          <span class="mq-item ok-blue"><i></i>Камера — работает</span>
+          <span class="mq-item"><i></i>Принтер — готов</span>
+          <span class="mq-item ok-blue"><i></i>База — доступна</span>
+          <span class="mq-item ok-red"><i></i>Пластик — принимается</span>
+        </div>
+      </div>
+    </div>
   </header>
 
   <!-- ГЕРОЙ -->
   <main class="hero">
     <div class="hero-copy">
-      <div class="eyebrow">Эко-Школа · онлайн</div>
+      <div class="eyebrow">Эко-Школа · все системы работают</div>
       <h1>Всё <em>работает</em>.<br>Можно сдавать пластик.</h1>
       <p class="lede">
         Вы отсканировали QR и попали на информационную страницу.
@@ -524,6 +731,9 @@
     <div class="logo-wrap">
       <div class="halo" aria-hidden="true"></div>
       <div class="halo-2" aria-hidden="true"></div>
+      <span class="chip c1"><i aria-hidden="true"></i>Камера</span>
+      <span class="chip c2"><i aria-hidden="true"></i>Принтер</span>
+      <span class="chip c3"><i aria-hidden="true"></i>База</span>
       <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Эко-Школа">
         <circle cx="50" cy="50" r="40" fill="#ffffff"/>
         <circle cx="50" cy="50" r="40" fill="none" stroke="#2d3748" stroke-width="4"/>
@@ -540,37 +750,193 @@
 
   <!-- КАРТОЧКИ -->
   <section class="cards">
-    <article class="card feb">
-      <span class="tag feb"><i></i>23 февраля</span>
-      <h2>С Днём защитника Отечества</h2>
-      <p>
-        Поздравляем с <strong>23 февраля</strong>. Желаем крепкого здоровья,
-        уверенности в каждом дне и побед — больших и маленьких.
-        Пусть рядом всегда будут надёжные люди, а любые задачи
-        решаются так же чётко, как работает наш агрегатор.
-      </p>
-      <div class="photo">Здесь будет фотография</div>
+
+    <article class="card feb reveal">
+      <div class="card-top">
+        <span class="tag feb"><i aria-hidden="true"></i>23 февраля</span>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2.5l7.5 2.8v5.9c0 4.7-3.2 8.4-7.5 10.3-4.3-1.9-7.5-5.6-7.5-10.3V5.3L12 2.5z" stroke="#1d4ed8" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M8.6 11.8l2.4 2.4 4.4-4.8" stroke="#22c55e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h2>С 23 февраля!</h2>
+      <p class="card-sub">День защитника Отечества</p>
+
+      <div class="block">
+        <h3>Поздравления</h3>
+        <p>Поздравляем с Днём защитника Отечества! Пусть всё, за что вы берётесь, получается точно и уверенно — как у хорошо отлаженной команды.</p>
+      </div>
+
+      <div class="block">
+        <h3>Пожелания</h3>
+        <p>Крепкого здоровья, бодрости и надёжных решений в любых задачах. Пусть рядом всегда будут люди, на которых можно положиться!</p>
+      </div>
+
+      <div class="photo gallery" data-prefix="23_february" aria-label="Фотографии — 23 февраля">
+        <div class="photo-fallback">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2.5" y="6.5" width="19" height="13" rx="3" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M8 6.5L9.4 4h5.2L16 6.5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <circle cx="12" cy="13" r="3.4" stroke="currentColor" stroke-width="1.6"/>
+          </svg>
+          Здесь скоро появятся фотографии
+        </div>
+      </div>
     </article>
 
-    <article class="card mar">
-      <span class="tag mar"><i></i>8 марта</span>
-      <h2>С Международным женским днём</h2>
-      <p>
-        Поздравляем с <strong>8 марта</strong>. Желаем весеннего настроения,
-        тепла и вдохновения. Пусть каждый день приносит радость,
-        а всё задуманное — сбывается легко и красиво.
-      </p>
-      <div class="photo">Здесь будет фотография</div>
+    <article class="card mar reveal">
+      <div class="card-top">
+        <span class="tag mar"><i aria-hidden="true"></i>8 марта</span>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 8c-2.2-1.6-2.6-4-1-6 .4 1.2 1.2 1.9 2.2 2.3.4-1.2 1.3-2 2.6-2.3.6 1.9.1 3.6-1.3 5" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12 8.2c1.9 0 3.5 1.5 3.5 3.4 0 2.4-1.6 4.3-3.5 4.3s-3.5-1.9-3.5-4.3c0-1.9 1.6-3.4 3.5-3.4z" stroke="#ef4444" stroke-width="1.5"/>
+          <path d="M12 15.9V21" stroke="#22c55e" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M12 18.6c0-1.2 1.4-2.2 3-2.2M12 19.8c0-1.1-1.3-2-2.9-2" stroke="#22c55e" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h2>С 8 Марта!</h2>
+      <p class="card-sub">Международный женский день</p>
+
+      <div class="block">
+        <h3>Поздравления</h3>
+        <p>Поздравляем с Международным женским днём! Пусть весна в жизни длится дольше, чем на календаре.</p>
+      </div>
+
+      <div class="block">
+        <h3>Пожелания</h3>
+        <p>Тепла, лёгкости и радости каждый день. Пусть мечты сбываются, а рядом всегда будут люди, которые дорожат вами!</p>
+      </div>
+
+      <div class="photo gallery" data-prefix="8_march" aria-label="Фотографии — 8 Марта">
+        <div class="photo-fallback">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2.5" y="6.5" width="19" height="13" rx="3" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M8 6.5L9.4 4h5.2L16 6.5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <circle cx="12" cy="13" r="3.4" stroke="currentColor" stroke-width="1.6"/>
+          </svg>
+          Здесь скоро появятся фотографии
+        </div>
+      </div>
     </article>
+
   </section>
 
   <!-- ПОДВАЛ -->
   <footer class="foot">
-    <div class="foot-inner">
+    <div class="foot-inner reveal">
       <span>Эко-Школа · агрегатор роботов</span>
       <span class="foot-dots" aria-hidden="true"><i></i><i></i><i></i></span>
     </div>
   </footer>
+
+<script>
+(function () {
+  document.documentElement.classList.add('js');
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* мягкий параллакс фона за курсором */
+  if (!reduced) {
+    window.addEventListener('pointermove', function (e) {
+      var px = e.clientX / window.innerWidth - 0.5;
+      var py = e.clientY / window.innerHeight - 0.5;
+      document.documentElement.style.setProperty('--px', px.toFixed(3));
+      document.documentElement.style.setProperty('--py', py.toFixed(3));
+    }, { passive: true });
+  }
+
+  /* плавное появление блоков при прокрутке */
+  var revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !reduced) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          en.target.classList.add('in');
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    revealEls.forEach(function (el) { io.observe(el); });
+  } else {
+    revealEls.forEach(function (el) { el.classList.add('in'); });
+  }
+
+  /* 3D-наклон карточек + прожектор за курсором */
+  if (!reduced && window.matchMedia('(hover: hover)').matches) {
+    document.querySelectorAll('.card').forEach(function (card) {
+      card.addEventListener('pointermove', function (e) {
+        var r = card.getBoundingClientRect();
+        var x = e.clientX - r.left;
+        var y = e.clientY - r.top;
+        card.style.setProperty('--sx', (x / r.width * 100).toFixed(1) + '%');
+        card.style.setProperty('--sy', (y / r.height * 100).toFixed(1) + '%');
+        card.style.setProperty('--rx', (((y / r.height) - 0.5) * -4).toFixed(2) + 'deg');
+        card.style.setProperty('--ry', (((x / r.width) - 0.5) * 5).toFixed(2) + 'deg');
+      });
+      card.addEventListener('pointerleave', function () {
+        card.style.setProperty('--rx', '0deg');
+        card.style.setProperty('--ry', '0deg');
+      });
+    });
+  }
+
+  /* галереи: автоподхват фото из папки images */
+  var EXT = ['jpg', 'jpeg', 'png', 'webp'];
+  var lb = document.createElement('div');
+  lb.className = 'lightbox';
+  lb.setAttribute('role', 'dialog');
+  lb.setAttribute('aria-label', 'Просмотр фотографии');
+  var lbImg = document.createElement('img');
+  lbImg.alt = '';
+  lb.appendChild(lbImg);
+  document.body.appendChild(lb);
+
+  function openLightbox(src) { lbImg.src = src; lb.classList.add('open'); }
+  lb.addEventListener('click', function () {
+    lb.classList.remove('open');
+    lbImg.src = '';
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && lb.classList.contains('open')) {
+      lb.classList.remove('open');
+      lbImg.src = '';
+    }
+  });
+
+  document.querySelectorAll('.gallery').forEach(function (g) {
+    var prefix = g.getAttribute('data-prefix') || 'photo';
+    var names = [prefix];
+    for (var i = 1; i <= 12; i++) names.push(prefix + '_' + i);
+
+    var found = [];
+    var settled = 0;
+    var total = names.length * EXT.length;
+
+    function appendAll() {
+      found.forEach(function (src, idx) {
+        var img = document.createElement('img');
+        img.src = src;
+        img.alt = prefix === '8_march' ? 'Фотография — 8 Марта' : 'Фотография — 23 февраля';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.addEventListener('load', function () { img.classList.add('loaded'); });
+        img.addEventListener('click', function () { openLightbox(src); });
+        g.appendChild(img);
+        if (idx === 0) g.classList.add('has-photos');
+      });
+    }
+
+    names.forEach(function (n) {
+      EXT.forEach(function (ext) {
+        var src = 'images/' + n + '.' + ext;
+        var probe = new Image();
+        probe.onload = function () { found.push(src); settled++; if (settled === total) appendAll(); };
+        probe.onerror = function () { settled++; if (settled === total) appendAll(); };
+        probe.src = src;
+      });
+    });
+  });
+})();
+</script>
 
 </body>
 </html>

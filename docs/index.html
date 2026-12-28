@@ -1,61 +1,418 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Эко-Школа — информация</title>
-  <style>
-    :root { --bg:#0f172a; --card:#1e293b; --accent:#22c55e; --text:#e2e8f0; --muted:#94a3b8; }
-    * { box-sizing: border-box; }
-    body {
-      margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
-      background:var(--bg); color:var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      padding:16px;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Эко-Школа — всё работает</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='none' stroke='%232d3748' stroke-width='4'/%3E%3Cpath d='M 50 5 A 45 45 0 0 1 89 72.5' fill='none' stroke='%2322c55e' stroke-width='10' stroke-linecap='round'/%3E%3Cpath d='M 89 72.5 A 45 45 0 0 1 11 72.5' fill='none' stroke='%233b82f6' stroke-width='10' stroke-linecap='round'/%3E%3Cpath d='M 11 72.5 A 45 45 0 0 1 50 5' fill='none' stroke='%23ef4444' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg-1: #f8f7ff;
+    --bg-2: #eef2ff;
+    --ink: #1e1b4b;
+    --muted: #6b7280;
+    --violet: #7c3aed;
+    --violet-soft: #a78bfa;
+    --red: #ef4444;
+    --green: #22c55e;
+    --blue: #3b82f6;
+    --card: rgba(255, 255, 255, 0.72);
+    --card-border: rgba(124, 58, 237, 0.18);
+    --shadow: 0 20px 50px rgba(76, 29, 149, 0.12);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg-1);
+    overflow-x: hidden;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== ПЕРЕЛИВАЮЩИЙСЯ ГРАДИЕНТ-ФОН ===== */
+  .bg-wrap {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    overflow: hidden;
+    background: linear-gradient(135deg, #f8f7ff 0%, #eef2ff 40%, #f5f3ff 100%);
+  }
+
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.65;
+    will-change: transform;
+    animation: float 18s ease-in-out infinite alternate;
+  }
+
+  .blob-1 {
+    width: 46vw; height: 46vw;
+    left: -10vw; top: -12vw;
+    background: radial-gradient(circle at 30% 30%, #a78bfa, #7c3aed 70%);
+    animation-duration: 20s;
+  }
+  .blob-2 {
+    width: 38vw; height: 38vw;
+    right: -8vw; top: 10vh;
+    background: radial-gradient(circle at 60% 40%, #93c5fd, #3b82f6 70%);
+    animation-duration: 24s;
+    animation-delay: -4s;
+  }
+  .blob-3 {
+    width: 34vw; height: 34vw;
+    left: 18vw; bottom: -14vw;
+    background: radial-gradient(circle at 50% 50%, #86efac, #22c55e 70%);
+    animation-duration: 26s;
+    animation-delay: -8s;
+    opacity: 0.5;
+  }
+  .blob-4 {
+    width: 30vw; height: 30vw;
+    right: 12vw; bottom: -10vw;
+    background: radial-gradient(circle at 50% 50%, #fca5a5, #ef4444 70%);
+    animation-duration: 22s;
+    animation-delay: -2s;
+    opacity: 0.45;
+  }
+
+  @keyframes float {
+    0%   { transform: translate3d(0, 0, 0) scale(1); }
+    50%  { transform: translate3d(4vw, -3vh, 0) scale(1.08); }
+    100% { transform: translate3d(-3vw, 4vh, 0) scale(0.96); }
+  }
+
+  /* лёгкая «сетка» поверх градиента */
+  .grid-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(124, 58, 237, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124, 58, 237, 0.05) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(circle at 50% 40%, #000 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(circle at 50% 40%, #000 30%, transparent 75%);
+  }
+
+  /* ===== ВЕРХНЯЯ ПЛАШКА ===== */
+  .top-banner {
+    width: 100%;
+    padding: 28px 20px 8px;
+    display: flex;
+    justify-content: center;
+    animation: fadeDown 0.8s ease both;
+  }
+
+  .banner-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 28px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    max-width: 92vw;
+  }
+
+  .banner-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.18), 0 0 18px rgba(34, 197, 94, 0.7);
+    animation: blink 1.8s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+
+  .banner-text {
+    font-size: clamp(0.95rem, 2.4vw, 1.15rem);
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: var(--ink);
+    text-align: center;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.35; }
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== ЦЕНТРАЛЬНЫЙ ЛОГОТИП ===== */
+  .hero {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    gap: 28px;
+    width: 100%;
+  }
+
+  .logo-ring {
+    position: relative;
+    width: clamp(180px, 26vw, 280px);
+    height: clamp(180px, 26vw, 280px);
+    display: grid;
+    place-items: center;
+    animation: fadeIn 1s ease 0.15s both;
+  }
+
+  .logo-ring::before {
+    content: "";
+    position: absolute;
+    inset: -18%;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg,
+      rgba(124, 58, 237, 0.35),
+      rgba(59, 130, 246, 0.30),
+      rgba(34, 197, 94, 0.28),
+      rgba(239, 68, 68, 0.28),
+      rgba(124, 58, 237, 0.35));
+    filter: blur(28px);
+    opacity: 0.7;
+    animation: spinSlow 14s linear infinite;
+  }
+
+  .logo-ring svg {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    animation: spin 15s linear infinite;
+    filter: drop-shadow(0 15px 25px rgba(108, 92, 231, 0.25));
+  }
+
+  @keyframes spin {
+    0%   { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  @keyframes spinSlow {
+    0%   { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.94); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  /* ===== КАРТОЧКИ ПОЗДРАВЛЕНИЙ ===== */
+  .cards {
+    width: 100%;
+    max-width: 1080px;
+    padding: 0 20px 60px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 26px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    padding: 28px 26px 30px;
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .card:nth-child(1) { animation-delay: 0.25s; }
+  .card:nth-child(2) { animation-delay: 0.4s; }
+
+  .card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 30px 60px rgba(76, 29, 149, 0.18);
+  }
+
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0.9;
+    pointer-events: none;
+  }
+
+  .card-feb::before {
+    background: radial-gradient(circle at 85% -10%, rgba(59, 130, 246, 0.22), transparent 55%),
+                radial-gradient(circle at 0% 110%, rgba(239, 68, 68, 0.18), transparent 50%);
+  }
+
+  .card-mar::before {
+    background: radial-gradient(circle at 85% -10%, rgba(124, 58, 237, 0.22), transparent 55%),
+                radial-gradient(circle at 0% 110%, rgba(34, 197, 94, 0.18), transparent 50%);
+  }
+
+  .card-badge {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+
+  .card-feb .card-badge {
+    color: #1d4ed8;
+    background: rgba(59, 130, 246, 0.12);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+  }
+
+  .card-mar .card-badge {
+    color: #6d28d9;
+    background: rgba(124, 58, 237, 0.12);
+    border: 1px solid rgba(124, 58, 237, 0.3);
+  }
+
+  .card-title {
+    position: relative;
+    margin: 0 0 10px;
+    font-size: clamp(1.35rem, 2.6vw, 1.75rem);
+    font-weight: 900;
+    letter-spacing: 0.3px;
+    color: var(--ink);
+  }
+
+  .card-text {
+    position: relative;
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  .card-text strong { color: var(--ink); }
+
+  /* место под фото (появится позже) */
+  .card-photo {
+    position: relative;
+    margin-top: 20px;
+    height: 140px;
+    border-radius: 18px;
+    border: 1.5px dashed rgba(124, 58, 237, 0.35);
+    background: rgba(255, 255, 255, 0.35);
+    display: grid;
+    place-items: center;
+    color: rgba(107, 114, 128, 0.85);
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(22px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== АДАПТИВ ===== */
+  @media (max-width: 860px) {
+    .cards { grid-template-columns: 1fr; }
+    .banner-pill { padding: 14px 20px; }
+    .card { padding: 24px 22px 26px; }
+  }
+
+  @media (max-width: 480px) {
+    .top-banner { padding-top: 20px; }
+    .banner-text { font-size: 0.88rem; }
+    .card-photo { height: 110px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .blob, .logo-ring::before, .logo-ring svg, .banner-dot {
+      animation: none !important;
     }
-    .card {
-      width:100%; max-width:560px; background:var(--card);
-      border-radius:20px; padding:28px 24px;
-      box-shadow:0 20px 50px rgba(0,0,0,.45);
-    }
-    h1 { margin:0 0 8px; font-size:1.5rem; }
-    .sub { color:var(--muted); font-size:.95rem; margin-bottom:20px; }
-    .badge {
-      display:inline-block; background:rgba(34,197,94,.15); color:var(--accent);
-      border:1px solid rgba(34,197,94,.35); border-radius:999px;
-      padding:4px 12px; font-size:.8rem; margin-bottom:16px;
-    }
-    ul { padding-left:18px; line-height:1.7; }
-    li { margin-bottom:6px; }
-    .id { color:var(--muted); font-size:.85rem; margin-top:18px; }
-    a { color:var(--accent); }
-  </style>
+  }
+</style>
 </head>
 <body>
-  <main class="card">
-    <div class="badge">Информационный сайт</div>
-    <h1>Эко-Школа: раздельный сбор</h1>
-    <p class="sub">
-      Этот QR-код теперь ведёт на информационную страницу, а не является ключом доступа.
-    </p>
 
-    <ul>
-      <li>Сдавайте пластик в автомат — он сам посчитает бутылки.</li>
-      <li>Вход в базу данных — только по распознаванию лица.</li>
-      <li>QR на чеке — просто ссылка: откройте её телефоном.</li>
-      <li>Скоро здесь появится статистика школы и рейтинг классов.</li>
-    </ul>
+  <!-- Переливающийся градиент -->
+  <div class="bg-wrap" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="blob blob-4"></div>
+  </div>
+  <div class="grid-overlay" aria-hidden="true"></div>
 
-    <p class="id" id="idLine"></p>
+  <!-- Верхняя плашка -->
+  <header class="top-banner">
+    <div class="banner-pill">
+      <span class="banner-dot" aria-hidden="true"></span>
+      <span class="banner-text">Если вы находитесь здесь, значит, у нас всё работает!</span>
+    </div>
+  </header>
+
+  <!-- Центральный вращающийся логотип -->
+  <main class="hero">
+    <div class="logo-ring">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Эко-Школа">
+        <circle cx="50" cy="50" r="40" fill="#ffffff"/>
+        <circle cx="50" cy="50" r="40" fill="none" stroke="#2d3748" stroke-width="4"/>
+        <path d="M 50 10 A 40 40 0 0 1 84.6 70" fill="none" stroke="#22c55e" stroke-width="8" stroke-linecap="round"/>
+        <path d="M 84.6 70 A 40 40 0 0 1 15.4 70" fill="none" stroke="#3b82f6" stroke-width="8" stroke-linecap="round"/>
+        <path d="M 15.4 70 A 40 40 0 0 1 50 10" fill="none" stroke="#ef4444" stroke-width="8" stroke-linecap="round"/>
+        <rect x="28" y="36" width="44" height="20" rx="8" fill="#2d3748"/>
+        <circle cx="40" cy="46" r="5" fill="#ffffff"/>
+        <circle cx="60" cy="46" r="5" fill="#ffffff"/>
+        <path d="M 38 66 Q 50 76 62 66" stroke="#2d3748" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
   </main>
 
-  <script>
-    // Если в ссылке есть ?id= — покажем его (необязательно, для аналитики)
-    const params = new URLSearchParams(location.search);
-    const id = params.get("id");
-    if (id) {
-      document.getElementById("idLine").textContent = "Код: " + id;
-    }
-  </script>
+  <!-- Карточки-поздравления -->
+  <section class="cards">
+    <article class="card card-feb">
+      <span class="card-badge">23 февраля</span>
+      <h2 class="card-title">С Днём защитника Отечества!</h2>
+      <p class="card-text">
+        Поздравляем с <strong>23 февраля</strong>! Желаем крепкого здоровья,
+        уверенности в каждом дне и побед — больших и маленьких.
+        Пусть рядом всегда будут надёжные люди, а любые задачи
+        решаются так же чётко, как работает наш агрегатор.
+      </p>
+      <div class="card-photo">Здесь будет фотография</div>
+    </article>
+
+    <article class="card card-mar">
+      <span class="card-badge">8 марта</span>
+      <h2 class="card-title">С Международным женским днём!</h2>
+      <p class="card-text">
+        Поздравляем с <strong>8 марта</strong>! Желаем весеннего настроения,
+        тепла и вдохновения. Пусть каждый день приносит радость,
+        а всё задуманное — сбывается легко и красиво.
+      </p>
+      <div class="card-photo">Здесь будет фотография</div>
+    </article>
+  </section>
+
 </body>
 </html>
